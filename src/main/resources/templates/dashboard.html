@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | User Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        :root { --violet:#696cff; --ink:#566a88; --dark:#23354a; --page:#f5f5f9; --line:#e7e7ef; }
+        * { box-sizing:border-box; }
+        body { margin:0; background:var(--page); color:var(--ink); font-family:"Public Sans",Arial,sans-serif; font-size:15px; }
+        .layout { min-height:100vh; display:flex; }
+        .sidebar { width:260px; background:#fff; padding:27px 16px; box-shadow:1px 0 0 #eef0f4; flex-shrink:0; }
+        .brand { display:flex; align-items:center; gap:11px; margin:4px 15px 30px; color:#566a88; font-size:25px; font-weight:700; }
+        .brand-mark { width:21px; height:29px; background:var(--violet); border-radius:6px 4px 8px 4px; transform:rotate(35deg) skewY(-10deg); position:relative; }
+        .brand-mark:after { content:""; position:absolute; width:13px; height:7px; background:#fff; border-radius:5px; right:-3px; top:10px; }
+        .nav-label { margin:29px 15px 13px; color:#a1acb8; font-size:12px; }
+        .nav-item { height:44px; padding:0 16px; display:flex; align-items:center; gap:14px; border-radius:6px; color:#697a96; text-decoration:none; margin:4px 0; }
+        .nav-item i { font-size:20px; }
+        .nav-item .arrow { margin-left:auto; font-size:16px; }
+        .nav-item.active { background:#e7e7ff; color:var(--violet); font-weight:600; position:relative; }
+        .nav-item.active:after { content:""; position:absolute; right:-16px; width:4px; height:40px; border-radius:4px 0 0 4px; background:var(--violet); }
+        .main { width:calc(100% - 260px); padding:52px max(38px, 6vw); }
+        .topbar { height:64px; background:#fff; border-radius:7px; box-shadow:0 2px 8px rgba(67,89,113,.12); display:flex; align-items:center; padding:0 20px 0 25px; }
+        .search { display:flex; gap:16px; align-items:center; color:#a1acb8; flex:1; }
+        .search i { font-size:24px; color:#697a96; }
+        .top-actions { display:flex; align-items:center; gap:14px; color:#566a88; }
+        .github { display:flex; align-items:center; border:1px solid #d9dee6; border-radius:4px; overflow:hidden; font-size:12px; }
+        .github span { padding:6px 10px; border-right:1px solid #d9dee6; }
+        .avatar { width:39px; height:39px; border-radius:50%; background:#d9dcff; color:#566a88; display:grid; place-items:center; font-size:17px; border:3px solid #e5e6ff; }
+        .page-title { margin:39px 0 36px; color:#a1acb8; font-size:22px; }
+        .page-title strong { color:#566a88; }
+        .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-bottom:34px; }
+        .stat { min-height:116px; background:#fff; box-shadow:0 2px 6px rgba(67,89,113,.10); border-radius:7px; padding:22px; display:flex; align-items:center; gap:17px; }
+        .stat-icon { width:49px; height:49px; border-radius:50%; display:grid; place-items:center; font-size:24px; background:#e7e7ff; color:var(--violet); }
+        .stat:nth-child(2) .stat-icon { color:#71dd37; background:#e7f8df; } .stat:nth-child(3) .stat-icon { color:#03c3ec; background:#d7f7fc; }
+        .stat small { display:block; color:#a1acb8; margin-bottom:5px; } .stat b { font-size:23px; color:#566a88; }
+        .card { background:#fff; border-radius:7px; overflow:hidden; box-shadow:0 2px 7px rgba(67,89,113,.12); }
+        .card-header { padding:24px 25px 18px; display:flex; align-items:center; justify-content:space-between; color:#566a88; font-size:18px; }
+        .new-user { color:#fff; background:var(--violet); border-radius:5px; padding:9px 13px; text-decoration:none; font-size:13px; }
+        table { width:100%; border-collapse:collapse; } th { text-align:left; padding:13px 21px; border-bottom:2px solid #e7e7ef; color:#566a88; font-size:12px; letter-spacing:.8px; } td { padding:14px 21px; border-bottom:1px solid var(--line); } tbody tr:last-child td { border-bottom:0; } .user-name { color:#566a88; font-weight:600; } .email { color:#8b95a4; } .actions { white-space:nowrap; } .actions a { color:#697a96; font-size:19px; margin-right:8px; text-decoration:none; } .empty { text-align:center; padding:42px; color:#a1acb8; }
+        .footer { border-top:1px solid #dfe2e8; margin-top:48px; padding:22px 0 4px; color:#a1acb8; font-size:13px; display:flex; justify-content:space-between; }
+        .footer a { color:var(--violet); text-decoration:none; }
+        .mobile-menu { display:none; }
+        @media (max-width:900px) { .sidebar { width:70px; padding:27px 9px; } .brand { margin:4px 17px 30px; font-size:0; } .nav-label, .nav-item span, .nav-item .arrow { display:none; } .nav-item { justify-content:center; padding:0; } .nav-item.active:after { right:-9px; } .main { width:calc(100% - 70px); padding:26px; } }
+        @media (max-width:640px) { .sidebar { display:none; } .main { width:100%; padding:16px; } .mobile-menu { display:block; font-size:23px; } .topbar { padding:0 14px; } .search span, .github { display:none; } .page-title { margin:28px 0 22px; } .summary { grid-template-columns:1fr; gap:12px; } .stat { min-height:85px; } .table-wrap { overflow-x:auto; } table { min-width:650px; } }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+    <main class="main">
+        <header th:replace="~{fragments/header :: header}"></header>
+        <h1 class="page-title">Dashboard / <strong>User Management</strong></h1>
+        <section class="summary">
+            <div class="stat"><div class="stat-icon"><i class="bx bx-group"></i></div><div><small>Total Users</small><b th:text="${userCount}">0</b></div></div>
+            <div class="stat"><div class="stat-icon"><i class="bx bx-user-check"></i></div><div><small>Active Accounts</small><b th:text="${userCount}">0</b></div></div>
+            <div class="stat"><div class="stat-icon"><i class="bx bx-list-check"></i></div><div><small>Management</small><b>Ready</b></div></div>
+        </section>
+        <section class="card">
+            <div class="card-header"><span>Recent Users</span><a class="new-user" th:href="@{/users/create}"><i class="bx bx-plus"></i> Add User</a></div>
+            <div class="table-wrap" th:if="${!users.isEmpty()}"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th><th>ADDRESS</th><th>ACTIONS</th></tr></thead><tbody><tr th:each="user : ${users}"><td class="user-name" th:text="${user.name}">Jane Doe</td><td class="email" th:text="${user.email}">jane@example.com</td><td th:text="${user.phone != null ? user.phone : '-'}">-</td><td th:text="${user.address != null ? user.address : '-'}">-</td><td class="actions"><a th:href="@{/users/view/{id}(id=${user.id})}" title="View"><i class="bx bx-show"></i></a><a th:href="@{/users/edit/{id}(id=${user.id})}" title="Edit"><i class="bx bx-edit-alt"></i></a></td></tr></tbody></table></div>
+            <div class="empty" th:if="${users.isEmpty()}">No users yet. <a th:href="@{/users/create}">Create the first user</a>.</div>
+        </section>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </main>
+</div>
+</body>
+</html>
